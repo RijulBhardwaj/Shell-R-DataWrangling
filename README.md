@@ -1,21 +1,49 @@
 <div align="center">
 
-<img src="assets/logo.svg" alt="logo" width="120" height="120">
+<table>
+<tr>
+<td width="170" align="center"><img src="assets/mascot.svg" width="140" alt="Cartoon hermit crab in a cowboy hat with an R badge on its shell, holding a lasso."></td>
+<td>
+<h1>Shell-R-DataWrangling</h1>
+<b>R coursework: exploratory analysis of Melbourne property transactions</b><br>
+<b>and models of how useful students found a study chatbot.</b>
+</td>
+</tr>
+</table>
 
-# Shell-R-DataWrangling
+<p align="center">
+<a href="#quickstart"><img src="https://img.shields.io/badge/QUICK_START-RUN_IT-22C55E?style=for-the-badge&labelColor=0D1117" alt="QUICK START: RUN IT"></a>
+<img src="https://img.shields.io/badge/R-4.X-276DC3?style=for-the-badge&labelColor=0D1117" alt="R: 4.X">
+<img src="https://img.shields.io/badge/TASKS-C_%2B_D-F59E0B?style=for-the-badge&labelColor=0D1117" alt="TASKS: C + D">
+<img src="https://img.shields.io/badge/TYPE-COURSEWORK-64748B?style=for-the-badge&labelColor=0D1117" alt="TYPE: COURSEWORK">
+<img src="https://img.shields.io/badge/STACK-TIDYVERSE_%2B_CARET-1A162D?style=for-the-badge&labelColor=0D1117" alt="STACK: TIDYVERSE + CARET">
+</p>
+<p align="center">
+<img src="https://img.shields.io/badge/R-276DC3?style=flat&logo=r&logoColor=white" alt="R">
+<img src="https://img.shields.io/badge/tidyverse-1A162D?style=flat" alt="tidyverse">
+<img src="https://img.shields.io/badge/ggplot2-FF6F61?style=flat" alt="ggplot2">
+<img src="https://img.shields.io/badge/caret-F97316?style=flat" alt="caret">
+<img src="https://img.shields.io/badge/randomForest-16A34A?style=flat" alt="randomForest">
+<img src="https://img.shields.io/badge/XGBoost-1A8CFF?style=flat" alt="XGBoost">
+</p>
+<!-- LIVE_DEMO -->
 
-**R data-science coursework: exploratory analysis of Melbourne property transactions (2010-2023) and models that predict how useful students rated a GPT-4o study chatbot.**
+<img src="https://readme-typing-svg.demolab.com/?font=Fira+Code&color=22C55E&background=0D1117&width=600&center=true&vCenter=true&lines=Rscript+Task_D_5.R" alt="Animated terminal line typing: Rscript Task_D_5.R">
 
-![R](https://img.shields.io/badge/R-4.x-276DC3?logo=r&logoColor=white)
-![tidyverse](https://img.shields.io/badge/tidyverse-dplyr%20%7C%20ggplot2-1A162D)
-![caret](https://img.shields.io/badge/caret-randomForest%20%7C%20xgboost-orange)
-![Type](https://img.shields.io/badge/type-university%20coursework-lightgrey)
+<img src="assets/story.svg" width="100%" alt="Comic strip: a cowboy hermit crab faces wild CSV files, wrangles them with tidyverse and caret, and ends up with two tasks: six property EDA questions and random forest plus XGBoost models.">
 
 <p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
 
 <img src="assets/banner.svg" alt="R data wrangling coursework: load and clean, explore Melbourne property data, engineer dialogue features, fit random forest and XGBoost models." width="900">
 
 </div>
+
+## 📰 News
+
+- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
+- **2026-12-03**: README rewritten; hard-coded paths in the R scripts made relative (PR #1).
+- **2025-06-12**: Repository created; Task C and Task D scripts and dialogue data uploaded.
+
 
 ## Features
 
