@@ -2,7 +2,7 @@ library(tidyverse)
 library(lubridate)
 
 # Load data from full path
-data <- read_csv("C:/Users/Rijul Bhardwaj/OneDrive/Documents/property_transaction_victoria.csv")
+data <- read_csv("property_transaction_victoria.csv")
 
 # View column names
 colnames(data)

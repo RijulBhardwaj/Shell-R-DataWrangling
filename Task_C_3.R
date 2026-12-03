@@ -2,7 +2,7 @@
 library(tidyverse)
 
 # Step 1: Load the dataset
-data <- read_csv("C:/Users/Rijul Bhardwaj/OneDrive/Documents/property_transaction_victoria.csv")
+data <- read_csv("property_transaction_victoria.csv")
 
 # Step 2: Clean column names
 names(data) <- tolower(names(data))

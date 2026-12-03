@@ -8,12 +8,12 @@ library(caret)
 library(randomForest)
 
 # Set working directory or adjust paths if needed
-train_utter_file <- "C:/Users/Rijul Bhardwaj/OneDrive/Documents/dialogue_utterance_train.csv"
-train_score_file <- "C:/Users/Rijul Bhardwaj/OneDrive/Documents/dialogue_usefulness_train.csv"
-val_utter_file   <- "C:/Users/Rijul Bhardwaj/OneDrive/Documents/dialogue_utterance_validation.csv"
-val_score_file   <- "C:/Users/Rijul Bhardwaj/OneDrive/Documents/dialogue_usefulness_validation.csv"
-test_utter_file  <- "C:/Users/Rijul Bhardwaj/OneDrive/Documents/dialogue_utterance_test.csv"
-test_template    <- "C:/Users/Rijul Bhardwaj/OneDrive/Documents/dialogue_usefulness_test.csv"
+train_utter_file <- "dialogue_utterance_train.csv"
+train_score_file <- "dialogue_usefulness_train.csv"
+val_utter_file   <- "dialogue_utterance_validation.csv"
+val_score_file   <- "dialogue_usefulness_validation.csv"
+test_utter_file  <- "dialogue_utterance_test.csv"
+test_template    <- "dialogue_usefulness_test.csv"
 
 # Load data
 utter_train <- read_csv(train_utter_file)
@@ -95,7 +95,7 @@ model_improved <- randomForest(
 )
 
 # Save model (optional)
-saveRDS(model_improved, "C:/Users/Rijul Bhardwaj/OneDrive/Documents/best_model_rf.rds")
+saveRDS(model_improved, "best_model_rf.rds")
 
 # Predict on test set (no filtering!)
 test_scaled <- scale_features(test_features)
