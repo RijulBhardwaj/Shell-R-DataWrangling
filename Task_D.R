@@ -7,14 +7,14 @@ library(randomForest)
 library(e1071)
 
 # Load datasets
-utter_train <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_utterance_train.csv")
-score_train <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_usefulness_train.csv")
+utter_train <- read_csv("dialogue_utterance_train.csv")
+score_train <- read_csv("dialogue_usefulness_train.csv")
 
-utter_val <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_utterance_validation.csv")
-score_val <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_usefulness_validation.csv")
+utter_val <- read_csv("dialogue_utterance_validation.csv")
+score_val <- read_csv("dialogue_usefulness_validation.csv")
 
-utter_test <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_utterance_test.csv")
-score_test <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_usefulness_test.csv")
+utter_test <- read_csv("dialogue_utterance_test.csv")
+score_test <- read_csv("dialogue_usefulness_test.csv")
 
 
 # Combine utterances by Dialogue_ID
@@ -79,8 +79,8 @@ library(ggplot2)
 # ---------------------------
 # 2. Load Data
 # ---------------------------
-utter_train <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_utterance_train.csv")
-score_train <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_usefulness_train.csv")
+utter_train <- read_csv("dialogue_utterance_train.csv")
+score_train <- read_csv("dialogue_usefulness_train.csv")
 
 # ---------------------------
 # 3. Feature Engineering

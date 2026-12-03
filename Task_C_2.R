@@ -3,7 +3,7 @@ library(tidytext)
 library(stringr)
 
 # Step 1: Load data
-data <- read_csv("C:/Users/Rijul Bhardwaj/OneDrive/Documents/property_transaction_victoria.csv")
+data <- read_csv("property_transaction_victoria.csv")
 
 # Step 2: Clean column names
 names(data) <- tolower(names(data))

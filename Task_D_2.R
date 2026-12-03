@@ -10,11 +10,11 @@ library(readr)
 library(stringr)
 
 # Load utterance and usefulness data
-utter_train <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_utterance_train.csv")
-score_train <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_usefulness_train.csv")
+utter_train <- read_csv("dialogue_utterance_train.csv")
+score_train <- read_csv("dialogue_usefulness_train.csv")
 
-utter_val <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_utterance_validation.csv")
-score_val <- read_csv("C:\\Users\\Rijul Bhardwaj\\OneDrive\\Documents\\dialogue_usefulness_validation.csv")
+utter_val <- read_csv("dialogue_utterance_validation.csv")
+score_val <- read_csv("dialogue_usefulness_validation.csv")
 
 # Feature Engineering Function
 engineer_features <- function(utter_data) {
