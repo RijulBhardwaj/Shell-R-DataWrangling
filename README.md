@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/logo.svg" alt="logo" width="120" height="120">
+
 # Shell-R-DataWrangling
 
 **R data-science coursework: exploratory analysis of Melbourne property transactions (2010-2023) and models that predict how useful students rated a GPT-4o study chatbot.**
@@ -9,6 +11,8 @@
 ![caret](https://img.shields.io/badge/caret-randomForest%20%7C%20xgboost-orange)
 ![Type](https://img.shields.io/badge/type-university%20coursework-lightgrey)
 
+<p><a href="#features">Features</a> · <a href="#architecture">Architecture</a> · <a href="#quickstart">Quickstart</a> · <a href="#results">Results</a> · <a href="#roadmap">Roadmap</a></p>
+
 </div>
 
 ## Features
@@ -16,7 +20,7 @@
 - **Task C, exploratory analysis (`Task_C.R` to `Task_C_6.R`)**: transaction volume by suburb, keyword-versus-price analysis, price/land-size correlation by property type, capital gains, price volatility, price prediction for selected suburbs.
 - **Task D, predictive analysis (`Task_D*.R`)**: feature engineering on 434 student-chatbot dialogues (length, sentiment, response time and similar), baseline tree/regression model, improved models (random forest, XGBoost), model comparison in `Task_D_3_DIfferent_Model_Accuracies.R`, test-set prediction in `Task_D_5.R`.
 
-## Workflow
+## Architecture
 
 ```mermaid
 flowchart LR
