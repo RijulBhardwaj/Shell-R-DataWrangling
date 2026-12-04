@@ -38,77 +38,99 @@
 
 </div>
 
-## 📰 News
+## Melbourne Property Explorer (Streamlit app)
 
-- **2026-12-03**: Illustrated README: mascot, comic strip and badge grid.
-- **2026-12-03**: README rewritten; hard-coded paths in the R scripts made relative (PR #1).
-- **2025-06-12**: Repository created; Task C and Task D scripts and dialogue data uploaded.
+**Problem.** Coursework R scripts answer questions about Victorian property sales (Task C) and about how
+useful students found a study chatbot (Task D). The scripts are one-off prints and plots. This repo keeps them
+untouched and adds a Python/Streamlit app: a buyer/renter tool for exploring sales and screening asking prices,
+plus a second page that reproduces the chatbot-usefulness models and says honestly how well they work.
 
+**Who it is for.** Prospective buyers and renters in Melbourne (property page); the course marker or anyone
+reviewing the Task D models (second page).
 
-## Features
+### Important: the property dataset is not in this repo
+`property_transaction_victoria` is a text file with a private OneDrive link (it returned HTTP 403 when
+fetched from the build environment). So the property page runs on **your copy of the CSV** (sidebar upload, or save it as
+`property_transaction_victoria.csv` in the repo root, which is git-ignored) or on **clearly labelled synthetic
+demo data**. Synthetic numbers (including the estimator's MAE and R2) describe fake data only. The
+dialogue page uses the real CSVs committed here.
 
-- **Task C, exploratory analysis (`Task_C.R` to `Task_C_6.R`)**: transaction volume by suburb, keyword-versus-price analysis, price/land-size correlation by property type, capital gains, price volatility, price prediction for selected suburbs.
-- **Task D, predictive analysis (`Task_D*.R`)**: feature engineering on 434 student-chatbot dialogues (length, sentiment, response time and similar), baseline tree/regression model, improved models (random forest, XGBoost), model comparison in `Task_D_3_DIfferent_Model_Accuracies.R`, test-set prediction in `Task_D_5.R`.
+Expected columns (case and spaces/dashes ignored, as in the R scripts): `sold_date`, `suburb`, `price`,
+`property_type` (required); `bedrooms`, `bathrooms`, `land_size`, `latitude`+`longitude` or `distance`
+(km to CBD), `parking`, `full_address`, `description` (optional; features and pages degrade without them).
+These names are inferred from the R scripts, since the real file was not available to check against.
 
-## Architecture
+### Features
+- Property page: filters (suburb, type, bedrooms, price, distance to CBD), price histogram, monthly median trend,
+  map (needs lat/long), suburb comparison table, and "Coursework questions" tab with pandas ports of
+  Task_C.R to Task_C_6.R.
+- Price estimator: `HistGradientBoostingRegressor` on log price with suburb/type categorical, bedrooms, bathrooms,
+  land size, distance, parking and sale date. Shows held-out MAE, R2, median absolute % error and a
+  "predict the median" baseline MAE. Enter an asking price to get over-priced / about fair / under-priced
+  (more than +/-10% off the estimate); the model's typical error is shown next to it.
+- Chatbot usefulness page: port of `Task_D_3_DIfferent_Model_Accuracies.R`: per-dialogue features, log1p and
+  z-scoring, random forest / SVM / gradient boosting vs. a majority-class baseline, validation and 5-fold CV
+  metrics, feature importance, Spearman correlations, and per-dialogue prediction.
 
-```mermaid
-flowchart LR
-  subgraph C[Task C: property]
-    P[property_transaction_victoria.csv] --> E[Clean + parse dates] --> Q[6 analysis questions] --> V[ggplot2 charts]
-  end
-  subgraph D[Task D: dialogue usefulness]
-    U[dialogue_utterance_*.csv] --> F[Feature engineering]
-    S[dialogue_usefulness_*.csv] --> M
-    F --> M[Baseline then RF / XGBoost] --> R[RMSE on validation] --> T[Predict test scores]
-  end
+### How it works
+`property.py` (cleaning, joins, derived features; Task C ports), `estimator.py`, `dialogue.py`, `demo_data.py`,
+`streamlit_app.py` (thin UI). Tests in `tests/`.
+
+### Metrics (source: dialogue CSVs in this repo, 1-5 Likert score, majority class is 4)
+Random seed 123, scaler fitted on train only (the R scripts scale each split separately).
+
+| Setup | n train / val | Best model | Accuracy | Majority baseline |
+|---|---|---|---|---|
+| All dialogues, validation split | 303 / 65 | SVM (RBF) | 0.462 | 0.400 |
+| All dialogues, 5-fold CV on train+val | 368 | SVM (RBF) | 0.389 | 0.397 |
+| R filter reproduced (`duration < 1000`) | 23 / 5 | gradient boosting (ties baseline) | 0.60 | 0.60 |
+
+Finding: simple length/timing statistics barely predict the rating; in cross-validation no model clearly beats
+always guessing 4. The R scripts' `dialogue_duration < 1000` filter (seconds) looks unintended: durations are
+wall-clock gaps (median about a day), so it keeps only 26 of 303 training dialogues, and any accuracy
+from that setup is noise. The app has a toggle that reproduces it.
+
+### Verification against R
+Not done. `Rscript` is not installed in the build environment, the property CSV is unavailable, and no R outputs are
+saved in the repo. The dialogue feature logic was checked by unit test against hand-computed values
+(`nchar`, `\\w+` word count, duration), and the 26-dialogue count came from the R filter logic ported to pandas.
+Python models (sklearn) are not bit-identical to R's `randomForest`/`e1071`/`xgboost`.
+
+### Limitations
+Estimator quality on real data is unknown until you load it. Random split, not time-ordered, so it can look
+better than true forecasting. No location beyond suburb and distance. The keyword tokenizer approximates tidytext.
+Task_D.R and Task_D_1.R are identical copies and were left in place with the other original R scripts.
+
+### Run locally
+```bash
+python3 -m venv .venv && . .venv/bin/activate
+pip install -r requirements-dev.txt
+streamlit run streamlit_app.py
+python -m pytest -q tests
 ```
 
-## Tech stack
+### Deploy
+share.streamlit.io: repository this one, branch as desired, main file `streamlit_app.py` (Python 3.13). The deployed app
+has no property data until a user uploads a CSV (or uses the demo).
 
-R, tidyverse (readr, dplyr, tidyr, ggplot2, stringr, lubridate), tidytext, text2vec, caret, randomForest, xgboost, rpart, e1071, Metrics.
+## Shell and R parts of the coursework (kept as-is)
 
-## Quickstart
-
-1. Install packages:
-
-```r
-install.packages(c("tidyverse","lubridate","tidytext","text2vec","caret","randomForest",
-                   "xgboost","rpart","rpart.plot","e1071","Metrics"))
-```
-
-2. Run from the repository root, since scripts read the CSV files by relative name:
+The shell side of this repo is small: it is the command-line workflow for running the R scripts. There are no
+`.sh` files; the "shell" artefacts are:
 
 ```bash
-Rscript Task_D_5.R      # dialogue pipeline; writes the test-set predictions CSV
-Rscript Task_C.R        # property analysis (needs the property CSV, see below)
+Rscript Task_D_5.R      # dialogue pipeline, writes the test-set predictions CSV (run from repo root)
+Rscript Task_D_3_DIfferent_Model_Accuracies.R   # RF / SVM / XGBoost accuracy comparison
+Rscript Task_C.R        # property analysis; each Task_C_N.R is one question
 ```
+- Scripts read CSVs by relative name, so run them from the repository root.
+- `property_transaction_victoria`: text pointer to the property CSV download (see above).
+- `example1.R` and `script_1.R` (empty): scratch files from the shell/R exercises.
+- Install R packages: `install.packages(c("tidyverse","lubridate","tidytext","text2vec","caret","randomForest","xgboost","rpart","rpart.plot","e1071","Metrics"))`.
 
-The dialogue CSVs (`dialogue_*_{train,validation,test}.csv`) are in the repo. The property dataset is **not**: `property_transaction_victoria` is a text file holding a OneDrive download link; save the CSV as `property_transaction_victoria.csv` in the repo root.
-
-Status: the hard-coded `C:/Users/...` paths were replaced by relative paths in this README's PR; the scripts were not re-executed (the R packages above are not installed on the machine used for the edit).
-
-## Project structure
-
-```
-Task_C*.R                          property EDA scripts (6 questions)
-Task_D*.R                          dialogue-usefulness feature engineering and models
-Task_D_3_DIfferent_Model_Accuracies.R   model comparison
-dialogue_utterance_*.csv           chat transcripts (train / validation / test)
-dialogue_usefulness_*.csv          Likert usefulness scores (1-5)
-property_transaction_victoria      pointer to the property CSV (not the data)
-```
-
-## Results
-
-No metrics are recorded in the repository (scripts print RMSE/R-squared when run), so none are quoted here.
+R files: `Task_C*.R` (property EDA, 6 questions), `Task_D*.R` (dialogue features and models). Status: the R
+scripts were not re-executed after their paths were made relative.
 
 ## Notes
 
-University assignment code; the datasets and the task wording belong to the course. Treat it as a coursework portfolio piece, not a production system. No LICENSE file is present.
-
-## Roadmap
-
-- Commit a rendered report (R Markdown or Quarto) with the plots and validation RMSE.
-- Add `renv.lock` for reproducible package versions.
-- Host the property CSV or a small sample so the Task C scripts run out of the box.
+University assignment code; the datasets and task wording belong to the course. No LICENSE file is present.
