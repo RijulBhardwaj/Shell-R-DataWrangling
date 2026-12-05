@@ -1,2 +1,6 @@
 [server]
 headless = true
+maxUploadSize = 50
+
+[theme]
+primaryColor = "#1A8CFF"

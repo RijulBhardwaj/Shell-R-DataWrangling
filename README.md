@@ -48,17 +48,26 @@ plus a second page that reproduces the chatbot-usefulness models and says honest
 **Who it is for.** Prospective buyers and renters in Melbourne (property page); the course marker or anyone
 reviewing the Task D models (second page).
 
-### Important: the property dataset is not in this repo
-`property_transaction_victoria` is a text file with a private OneDrive link (it returned HTTP 403 when
-fetched from the build environment). So the property page runs on **your copy of the CSV** (sidebar upload, or save it as
-`property_transaction_victoria.csv` in the repo root, which is git-ignored) or on **clearly labelled synthetic
-demo data**. Synthetic numbers (including the estimator's MAE and R2) describe fake data only. The
-dialogue page uses the real CSVs committed here.
+### Data
+The original coursework CSV (`property_transaction_victoria`, a private OneDrive link) is dead (HTTP 403). The
+property page now defaults to **real Melbourne sales**: the Kaggle "Melbourne Housing Snapshot" (`melb_data.csv`,
+13,580 sales, Jan 2016 - Sep 2017, scraped from Domain by Tony Pino), fetched at runtime from a Hugging Face
+copy and cached in the temp dir. It is **not committed**: the Hugging Face card says MIT but the original Kaggle
+licence is CC BY-NC-SA 4.0 (non-commercial, share-alike), so redistribution is not clearly allowed. Use it for
+non-commercial/educational purposes. `realdata.py` maps its columns to the app schema (`Type` h/u/t to
+house/unit/townhouse, `Bedroom2`, `Bathroom`, `Car`, `Landsize`, `Lattitude`...). It has no description column
+and no rent column, so the keyword question degrades and **rental yield is not offered**. Prices are 2016-17.
+Sidebar alternatives: upload your own CSV (columns below), a local `property_transaction_victoria.csv`, or
+clearly labelled synthetic demo data.
 
-Expected columns (case and spaces/dashes ignored, as in the R scripts): `sold_date`, `suburb`, `price`,
-`property_type` (required); `bedrooms`, `bathrooms`, `land_size`, `latitude`+`longitude` or `distance`
-(km to CBD), `parking`, `full_address`, `description` (optional; features and pages degrade without them).
-These names are inferred from the R scripts, since the real file was not available to check against.
+Expected upload columns (case and spaces/dashes ignored): `sold_date`, `suburb`, `price`, `property_type`
+(required); `bedrooms`, `bathrooms`, `land_size`, `latitude`+`longitude` or `distance` (km to CBD), `parking`,
+`full_address`, `description`, `building_area`, `year_built` (optional).
+
+### Who it is for / business value
+A Melbourne buyer (or buyer's advocate) screening listings: "is this asking price plausible, how wide is the
+uncertainty, and what did similar places actually sell for?" Free AVMs from portals give one number and no
+stated error; here the held-out error, a calibrated range and the comparable sales are shown side by side.
 
 ### Features
 - Property page: filters (suburb, type, bedrooms, price, distance to CBD), price histogram, monthly median trend,
@@ -66,8 +75,11 @@ These names are inferred from the R scripts, since the real file was not availab
   Task_C.R to Task_C_6.R.
 - Price estimator: `HistGradientBoostingRegressor` on log price with suburb/type categorical, bedrooms, bathrooms,
   land size, distance, parking and sale date. Shows held-out MAE, R2, median absolute % error and a
-  "predict the median" baseline MAE. Enter an asking price to get over-priced / about fair / under-priced
-  (more than +/-10% off the estimate); the model's typical error is shown next to it.
+  "predict the median" and "suburb+type median" baseline MAEs. Enter an asking price to get over-priced /
+  about fair / under-priced (more than +/-10% off the estimate), and an 80% price range from conformalised
+  quantile regression (CQR); an asking price outside the range is flagged.
+- Comparable sales: the 6 most similar past sales (same type, near in bedrooms, bathrooms, land size, distance,
+  same suburb preferred).
 - Chatbot usefulness page: port of `Task_D_3_DIfferent_Model_Accuracies.R`: per-dialogue features, log1p and
   z-scoring, random forest / SVM / gradient boosting vs. a majority-class baseline, validation and 5-fold CV
   metrics, feature importance, Spearman correlations, and per-dialogue prediction.
@@ -75,6 +87,19 @@ These names are inferred from the R scripts, since the real file was not availab
 ### How it works
 `property.py` (cleaning, joins, derived features; Task C ports), `estimator.py`, `dialogue.py`, `demo_data.py`,
 `streamlit_app.py` (thin UI). Tests in `tests/`.
+
+### Metrics: price estimator (source: real melb_data.csv, 13,580 sales, random 80/20 split, seed 42)
+Held-out test = 2,716 sales; 10,864 train (of which 25% used to calibrate the interval).
+
+| Model | MAE | R2 | median abs % error |
+|---|---|---|---|
+| Predict overall median (baseline) | $439,350 | - | - |
+| Suburb+type median (baseline) | $245,086 | - | - |
+| Gradient boosting, original features | $169,172 | 0.813 | 11.8% |
+| Gradient boosting + building area, year built, lat/long (shipped) | $152,096 | 0.840 | 10.5% |
+
+The 80% interval covered 80.0% of held-out sales. Random split, not time-ordered; in-sample suburbs only; the data
+spans 20 months of 2016-17 so market drift is barely tested.
 
 ### Metrics (source: dialogue CSVs in this repo, 1-5 Likert score, majority class is 4)
 Random seed 123, scaler fitted on train only (the R scripts scale each split separately).
@@ -97,7 +122,7 @@ saved in the repo. The dialogue feature logic was checked by unit test against h
 Python models (sklearn) are not bit-identical to R's `randomForest`/`e1071`/`xgboost`.
 
 ### Limitations
-Estimator quality on real data is unknown until you load it. Random split, not time-ordered, so it can look
+Random split, not time-ordered, so it can look
 better than true forecasting. No location beyond suburb and distance. The keyword tokenizer approximates tidytext.
 Task_D.R and Task_D_1.R are identical copies and were left in place with the other original R scripts.
 
@@ -111,7 +136,7 @@ python -m pytest -q tests
 
 ### Deploy
 share.streamlit.io: repository this one, branch as desired, main file `streamlit_app.py` (Python 3.13). The deployed app
-has no property data until a user uploads a CSV (or uses the demo).
+downloads the real data on first load (needs outbound access to huggingface.co); no secrets are needed.
 
 ## Shell and R parts of the coursework (kept as-is)
 

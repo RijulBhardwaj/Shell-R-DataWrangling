@@ -10,6 +10,7 @@ import streamlit as st
 import dialogue
 import estimator
 import property as prop
+import realdata
 from demo_data import make_demo
 
 ROOT = Path(__file__).parent
@@ -18,7 +19,9 @@ st.set_page_config(page_title="Melbourne Property Explorer", page_icon=":house:"
 
 @st.cache_data(show_spinner=False)
 def load_property(source: str, payload: bytes | None) -> pd.DataFrame:
-    if source == "demo":
+    if source == "real":
+        raw = realdata.load_real()
+    elif source == "demo":
         raw = make_demo()
     elif source == "upload":
         import io
@@ -38,20 +41,28 @@ def get_dialogue(r_filter: bool):
     return dialogue.run_comparison(ROOT, r_filter=r_filter)
 
 
+COVERAGE_PCT = int(estimator.COVERAGE * 100)
+
+
 def fmt_money(v: float) -> str:
     return f"${v:,.0f}"
 
 
 # ------------------------------------------------------------------ property page
+REAL = "Real Melbourne sales 2016-17 (downloaded, cached)"
+
+
 def property_page() -> None:
     st.title("Melbourne Property Explorer")
     st.caption("Buyer / renter tool built from the Task C wrangling in this repo's R scripts, ported to pandas.")
     local = ROOT / "property_transaction_victoria.csv"
-    choices = (["Local file property_transaction_victoria.csv"] if local.exists() else []) + \
+    choices = [REAL] + (["Local file property_transaction_victoria.csv"] if local.exists() else []) + \
               ["Upload CSV", "Synthetic demo data"]
     src = st.sidebar.radio("Property data", choices, key="data_src")
     payload, source = None, "demo"
-    if src.startswith("Local"):
+    if src == REAL:
+        source = "real"
+    elif src.startswith("Local"):
         source = "local"
     elif src == "Upload CSV":
         up = st.sidebar.file_uploader("Property CSV", type="csv")
@@ -66,9 +77,13 @@ def property_page() -> None:
         source, payload = "upload", up.getvalue()
     try:
         df = load_property(source, payload)
-    except Exception as e:  # noqa: BLE001 - show any parsing problem to the user
-        st.error(f"Could not read the property data: {e}")
+    except Exception as e:  # noqa: BLE001 - show any download/parsing problem to the user
+        st.error(f"Could not read the property data: {e}. Try 'Upload CSV' or the synthetic demo.")
         return
+    if source == "real":
+        st.caption("Data: 13,580 real Melbourne sales, Jan 2016 - Sep 2017 (Kaggle 'Melbourne Housing Snapshot' "
+                   "by Tony Pino, scraped from Domain; CC BY-NC-SA 4.0, non-commercial use). Downloaded at "
+                   "runtime, not stored in this repo. Prices are 2016-17 levels, not today's market.")
     if source == "demo":
         st.warning("SYNTHETIC DEMO DATA: randomly generated listings, not real sales. Every number below, "
                    "including the estimator's MAE and R2, describes this fake data only.")
@@ -151,11 +166,14 @@ def estimator_tab(df: pd.DataFrame, source: str) -> None:
     st.subheader("Gradient-boosting price estimator")
     st.caption(f"Trained on a random {est.n_train:,}-sale split of the loaded data; metrics are on the "
                f"held-out {est.n_test:,} sales. Features: {', '.join(est.features)}.")
-    c = st.columns(4)
+    c = st.columns(5)
     c[0].metric("Held-out MAE", fmt_money(est.mae))
     c[1].metric("Held-out R2", f"{est.r2:.3f}")
     c[2].metric("Median abs % error", f"{est.median_ape * 100:.1f}%")
-    c[3].metric("MAE of 'predict median'", fmt_money(est.baseline_mae))
+    c[3].metric("MAE: predict overall median", fmt_money(est.baseline_mae))
+    c[4].metric("MAE: suburb+type median", fmt_money(est.suburb_baseline_mae))
+    st.caption(f"The {COVERAGE_PCT}% price range below is conformalised quantile regression; on the held-out "
+               f"sales it contained the true price {est.coverage * 100:.1f}% of the time.")
     with st.form("estimate"):
         a, b, c3 = st.columns(3)
         suburb = a.selectbox("Suburb", sorted(df.suburb.unique()))
@@ -179,18 +197,27 @@ def estimator_tab(df: pd.DataFrame, source: str) -> None:
                                              float(known) if pd.notna(known) else 10.0)
         asking = c3.number_input("Asking price ($, optional)", 0, 100_000_000, 0, step=10_000)
         ok = st.form_submit_button("Estimate")
+    for extra in ("latitude", "longitude"):  # not asked for: use the suburb's typical location
+        if extra in est.features:
+            row[extra] = df.loc[df.suburb == suburb, extra].median()
     if ok:
+        r = est.assess(row, asking if asking > 0 else est.predict(row))
+        st.metric("Model estimate", fmt_money(r["estimate"]),
+                  f"asking is {r['diff_pct']:+.1f}% vs estimate" if asking > 0 else None, delta_color="inverse")
+        st.write(f"**{COVERAGE_PCT}% price range: {fmt_money(r['low'])} to {fmt_money(r['high'])}**")
         if asking > 0:
-            r = est.assess(row, asking)
-            st.metric("Model estimate", fmt_money(r["estimate"]), f"asking is {r['diff_pct']:+.1f}% vs estimate",
-                      delta_color="inverse")
+            note = " The asking price is outside the range, so it is clearly off the model's view." \
+                if r["outside_interval"] else ""
             msg = (f"Verdict: **{r['verdict']}** (within +/-10% counts as about fair). The model's typical "
                    f"error on held-out sales is {r['typical_error_pct']:.1f}%, so treat this as a screening "
-                   "hint, not a valuation.")
+                   f"hint, not a valuation.{note}")
             show = {"over-priced": st.error, "under-priced": st.success}.get(r["verdict"], st.info)
             show(msg)
-        else:
-            st.metric("Model estimate", fmt_money(est.predict(row)))
+        comps = prop.comparables(df, row)
+        if len(comps):
+            st.subheader("Comparable past sales")
+            st.dataframe(comps, hide_index=True, width="stretch",
+                         column_config={"price": st.column_config.NumberColumn(format="$%d")})
 
 
 def coursework_tab(df: pd.DataFrame) -> None:

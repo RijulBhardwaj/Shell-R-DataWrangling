@@ -153,3 +153,22 @@ def suburb_table(df: pd.DataFrame) -> pd.DataFrame:
 def monthly_median(df: pd.DataFrame) -> pd.DataFrame:
     return (df.assign(period=df.sold_date.dt.to_period("M").dt.to_timestamp())
               .groupby("period")["price"].agg(median="median", sales="size").reset_index())
+
+
+def comparables(df: pd.DataFrame, row: dict, k: int = 6) -> pd.DataFrame:
+    """k most similar past sales: same property type, ranked by a weighted gap in bedrooms, bathrooms,
+    log land size, distance to CBD, with a penalty for a different suburb. Missing values count as neutral."""
+    d = df[df["property_type"] == row.get("property_type")].copy()
+    if d.empty:
+        return d
+    cost = pd.Series(0.0, index=d.index)
+    for col, w in (("bedrooms", 1.0), ("bathrooms", 0.5), ("distance", 0.15)):
+        if col in d.columns and pd.notna(row.get(col)):
+            cost += w * (d[col] - row[col]).abs().fillna(w * 2)
+    if "land_size" in d.columns and pd.notna(row.get("land_size")) and row["land_size"] > 0:
+        cost += 1.5 * (np.log(d["land_size"]) - np.log(row["land_size"])).abs().fillna(1.0)
+    cost += np.where(d["suburb"] == row.get("suburb"), 0.0, 3.0)
+    d["similarity_cost"] = cost.round(2)
+    cols = [c for c in ("full_address", "suburb", "sold_date", "price", "bedrooms", "bathrooms", "land_size",
+                        "distance", "similarity_cost") if c in d.columns]
+    return d.nsmallest(k, "similarity_cost")[cols].reset_index(drop=True)

@@ -1,4 +1,3 @@
-import sys
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -6,10 +5,19 @@ from streamlit.testing.v1 import AppTest
 APP = str(Path(__file__).parent.parent / "streamlit_app.py")
 
 
+def test_property_page_real_data_from_cache():
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    assert any("real Melbourne sales" in x.value for x in at.caption)
+    assert any(m.label == "MAE: suburb+type median" for m in at.metric)
+    at.button[0].click().run()
+    assert not at.exception and any(s.value == "Comparable past sales" for s in at.subheader)
+
+
 def test_property_page_demo():
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
-    assert any("course's property CSV" in i.value for i in at.info) or at.warning  # no local data
+    at.sidebar.radio(key="data_src").set_value("Synthetic demo data").run()
     at.sidebar.radio(key="data_src").set_value("Synthetic demo data").run()
     assert not at.exception
     assert any("SYNTHETIC" in w.value for w in at.warning)
