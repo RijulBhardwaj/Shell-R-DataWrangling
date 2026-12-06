@@ -43,6 +43,8 @@
 
 ### Screenshots
 
+**Live app:** [https://rijulbhardwaj-shell-r-datawrangling-streamlit-app-ccr-89-4br3fw.streamlit.app/](https://rijulbhardwaj-shell-r-datawrangling-streamlit-app-ccr-89-4br3fw.streamlit.app/)
+
 <img src="docs/screenshots/explore.png" width="49%" alt="Explore real Melbourne sales">
 <img src="docs/screenshots/compare.png" width="49%" alt="Compare suburbs">
 <img src="docs/screenshots/estimator.png" width="49%" alt="Price estimator with calibrated 80% range">
