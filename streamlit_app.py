@@ -14,7 +14,7 @@ import realdata
 from demo_data import make_demo
 
 ROOT = Path(__file__).parent
-st.set_page_config(page_title="Melbourne Property Explorer", page_icon=":house:", layout="wide")
+st.set_page_config(page_title="Melbourne Property Explorer", layout="wide")
 
 
 @st.cache_data(show_spinner=False)
@@ -85,7 +85,7 @@ def property_page() -> None:
                    "by Tony Pino, scraped from Domain; CC BY-NC-SA 4.0, non-commercial use). Downloaded at "
                    "runtime, not stored in this repo. Prices are 2016-17 levels, not today's market.")
     if source == "demo":
-        st.warning("SYNTHETIC DEMO DATA: randomly generated listings, not real sales. Every number below, "
+        st.warning("Synthetic demo data: randomly generated listings, not real sales. Every number below, "
                    "including the estimator's MAE and R2, describes this fake data only.")
     if df.empty:
         st.error("No usable rows after cleaning.")
@@ -196,7 +196,7 @@ def estimator_tab(df: pd.DataFrame, source: str) -> None:
             row["distance"] = b.number_input("Distance to CBD (km)", 0.0, 500.0,
                                              float(known) if pd.notna(known) else 10.0)
         asking = c3.number_input("Asking price ($, optional)", 0, 100_000_000, 0, step=10_000)
-        ok = st.form_submit_button("Estimate")
+        ok = st.form_submit_button("Estimate", type="primary")
     for extra in ("latitude", "longitude"):  # not asked for: use the suburb's typical location
         if extra in est.features:
             row[extra] = df.loc[df.suburb == suburb, extra].median()

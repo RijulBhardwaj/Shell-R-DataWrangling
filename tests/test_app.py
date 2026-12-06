@@ -20,7 +20,7 @@ def test_property_page_demo():
     at.sidebar.radio(key="data_src").set_value("Synthetic demo data").run()
     at.sidebar.radio(key="data_src").set_value("Synthetic demo data").run()
     assert not at.exception
-    assert any("SYNTHETIC" in w.value for w in at.warning)
+    assert any("Synthetic demo data" in w.value for w in at.warning)
     assert any(m.label == "Held-out MAE" for m in at.metric)
     at.sidebar.multiselect[0].set_value(["Toorak"]).run()
     assert not at.exception
