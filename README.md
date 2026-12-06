@@ -38,6 +38,25 @@
 
 </div>
 
+[![ci](https://github.com/RijulBhardwaj/shell-r-datawrangling/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/shell-r-datawrangling/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/shell-r-datawrangling&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
+### Screenshots
+
+<img src="docs/screenshots/explore.png" width="49%" alt="Explore real Melbourne sales">
+<img src="docs/screenshots/compare.png" width="49%" alt="Compare suburbs">
+<img src="docs/screenshots/estimator.png" width="49%" alt="Price estimator with calibrated 80% range">
+
+## Quick start
+
+```bash
+pip install -r requirements-dev.txt
+streamlit run streamlit_app.py
+python -m pytest -q
+```
+
+Python 3.13. Or deploy it in one tap with the button above.
+
 ## Melbourne Property Explorer (Streamlit app)
 
 **Problem.** Coursework R scripts answer questions about Victorian property sales (Task C) and about how
@@ -134,9 +153,6 @@ streamlit run streamlit_app.py
 python -m pytest -q tests
 ```
 
-### Deploy
-share.streamlit.io: repository this one, branch as desired, main file `streamlit_app.py` (Python 3.13). The deployed app
-downloads the real data on first load (needs outbound access to huggingface.co); no secrets are needed.
 
 ## Shell and R parts of the coursework (kept as-is)
 
@@ -159,3 +175,13 @@ scripts were not re-executed after their paths were made relative.
 ## Notes
 
 University assignment code; the datasets and task wording belong to the course. No LICENSE file is present.
+
+## Deploy
+
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/shell-r-datawrangling&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+
+share.streamlit.io: repository `RijulBhardwaj/shell-r-datawrangling`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Secrets: none. The app downloads the real data on first load (needs outbound access to huggingface.co).
+
+## Tests
+
+`python -m pytest -q` and `ruff check .`: 18 tests (cleaning, Task C ports, estimator, dialogue features, AppTest smoke tests).
