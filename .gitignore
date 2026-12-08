@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+property_transaction_victoria.csv
+best_model_rf.rds

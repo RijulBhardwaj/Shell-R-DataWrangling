@@ -1,0 +1,5 @@
+line-length = 110
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+# 31 legacy lines run to ~120 chars (pre-existing code); line length is not enforced as an error.
+ignore = ["E501"]
