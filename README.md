@@ -134,9 +134,9 @@ On share.streamlit.io: repository `RijulBhardwaj/shell-r-datawrangling`, branch 
 
 ## Results
 
-### Price estimator (source: real melb_data.csv, 13,580 sales, random 80/20 split, seed 42)
+### Price estimator
 
-Held-out test = 2,716 sales; 10,864 train (of which 25% used to calibrate the interval).
+Source: real `melb_data.csv`, 13,580 sales, random 80/20 split, seed 42. Held-out test = 2,716 sales; 10,864 train (of which 25% used to calibrate the interval).
 
 | Model | MAE | R2 | median abs % error |
 |---|---|---|---|
@@ -148,9 +148,9 @@ Held-out test = 2,716 sales; 10,864 train (of which 25% used to calibrate the in
 The 80% interval covered 80.0% of held-out sales. Random split, not time-ordered; in-sample suburbs only; the data
 spans 20 months of 2016-17 so market drift is barely tested.
 
-### Chatbot usefulness (source: dialogue CSVs in this repo, 1-5 Likert score, majority class is 4)
+### Chatbot usefulness
 
-Random seed 123, scaler fitted on train only (the R scripts scale each split separately).
+Source: the dialogue CSVs in this repo, 1-5 Likert score (majority class is 4). Random seed 123, scaler fitted on train only (the R scripts scale each split separately).
 
 | Setup | n train / val | Best model | Accuracy | Majority baseline |
 |---|---|---|---|---|
