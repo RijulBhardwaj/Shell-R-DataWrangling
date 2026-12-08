@@ -38,8 +38,8 @@
 
 </div>
 
-[![ci](https://github.com/RijulBhardwaj/shell-r-datawrangling/actions/workflows/ci.yml/badge.svg?branch=ccr-89469e25-qxfhkm)](https://github.com/RijulBhardwaj/shell-r-datawrangling/actions/workflows/ci.yml)
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/shell-r-datawrangling&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![ci](https://github.com/RijulBhardwaj/shell-r-datawrangling/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/RijulBhardwaj/shell-r-datawrangling/actions/workflows/ci.yml)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/shell-r-datawrangling&branch=main&mainModule=streamlit_app.py)
 
 ## Overview
 
@@ -128,9 +128,9 @@ ruff check .
 
 ### Deploy
 
-[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/shell-r-datawrangling&branch=ccr-89469e25-qxfhkm&mainModule=streamlit_app.py)
+[![Deploy to Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://share.streamlit.io/deploy?repository=RijulBhardwaj/shell-r-datawrangling&branch=main&mainModule=streamlit_app.py)
 
-On share.streamlit.io: repository `RijulBhardwaj/shell-r-datawrangling`, branch `ccr-89469e25-qxfhkm`, main file `streamlit_app.py`, Python 3.13. Secrets: none.
+On share.streamlit.io: repository `RijulBhardwaj/shell-r-datawrangling`, branch `main`, main file `streamlit_app.py`, Python 3.13. Secrets: none.
 
 ## Results
 
