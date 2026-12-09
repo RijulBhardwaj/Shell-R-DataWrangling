@@ -1,0 +1,23 @@
+# managed-by: geo-sync (regenerated from data/profile.json; delete this line to take ownership of the file)
+cff-version: 1.2.0
+message: "If you use or reference this project, please cite it as below."
+type: software
+title: "Shell R DataWrangling"
+authors:
+  - given-names: "Rijul"
+    family-names: "Bhardwaj"
+    website: "https://personal-website.rijul-ec21.workers.dev/"
+repository-code: "https://github.com/RijulBhardwaj/Shell-R-DataWrangling"
+url: "https://github.com/RijulBhardwaj/Shell-R-DataWrangling"
+abstract: "R coursework on Victorian property sales and study-chatbot usefulness, plus Melbourne Property Explorer, a Streamlit tool for exploring sales and screening asking prices."
+keywords:
+  - "data-wrangling"
+  - "exploratory-data-analysis"
+  - "ggplot2"
+  - "machine-learning"
+  - "r"
+  - "random-forest"
+  - "real-estate"
+  - "streamlit"
+  - "tidyverse"
+  - "xgboost"
